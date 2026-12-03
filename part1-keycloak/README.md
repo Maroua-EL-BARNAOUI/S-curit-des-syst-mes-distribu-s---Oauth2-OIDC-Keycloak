@@ -68,11 +68,11 @@ Pour lire localement le header et le payload d’un JWT sans envoyer le jeton à
 Read-Tp5Jwt $accessToken | ConvertTo-Json -Depth 12
 ~~~
 
-## Captures Postman à réaliser
+## Rejouer les requêtes dans Postman
 
-Importez [la collection](postman/TP5-Keycloak.postman_collection.json) et [l’environnement local](postman/TP5-Keycloak-local.postman_environment.json), puis sélectionnez l’environnement « TP5 Keycloak — local ». Renseignez clientSecret avec le secret du client local dans la colonne des valeurs locales. Les scripts de Postman placent le jeton d’accès et le jeton de renouvellement de user1 dans userAccessToken et refreshToken. Masquez le secret, les mots de passe et les JWT bruts avant d’enregistrer les captures. Le nom de la requête, grant_type et le statut HTTP doivent rester visibles.
+Le rapport contient les six captures prises dans le client Postman local. Pour rejouer les requêtes individuellement dans un espace de travail Postman, importez [la collection](postman/TP5-Keycloak.postman_collection.json) et [l’environnement local](postman/TP5-Keycloak-local.postman_environment.json), puis sélectionnez l’environnement « TP5 Keycloak — local ». Renseignez clientSecret avec le secret du client local dans la colonne des valeurs locales. Les scripts de Postman placent le jeton d’accès et le jeton de renouvellement de user1 dans userAccessToken et refreshToken. Masquez le secret, les mots de passe et les JWT bruts avant d’enregistrer d’autres captures. Le nom de la requête, grant_type et le statut HTTP doivent rester visibles.
 
-| Ordre | Requête dans la collection | Résultat attendu | Fichier à placer dans docs/img |
+| Ordre | Requête dans la collection | Résultat attendu | Capture dans docs/img |
 |---|---|---|---|
 | 1 | 01 · Password — user1 | 200, access_token, refresh_token et id_token | 05a_postman_password_user1.png |
 | 2 | 02 · Password — admin1 | 200, access_token, refresh_token et id_token | 05b_postman_password_admin1.png |
@@ -81,4 +81,4 @@ Importez [la collection](postman/TP5-Keycloak.postman_collection.json) et [l’e
 | 5 | 05 · UserInfo — user1 | 200, profil de user1 | 11a_postman_userinfo_actif.png |
 | 6 | 05 · UserInfo — user1 après expiration | 401, puis renouveler avec 03 · Refresh — user1 | 11b_postman_userinfo_expire.png |
 
-Pour refaire rapidement les deux captures UserInfo, notez les valeurs initiales dans la console avant de mettre Access Token Lifespan à 12 secondes dans les paramètres avancés du client. Relancez 01 · Password — user1, exécutez UserInfo immédiatement, puis exécutez la même requête après 12 secondes. Rejouez la requête de renouvellement et rétablissez les réglages initiaux ensuite. Les captures du rapport principal proviennent de PowerShell et de Chromium.
+Pour refaire rapidement les deux captures UserInfo, notez les valeurs initiales dans la console avant de mettre Access Token Lifespan à 12 secondes dans les paramètres avancés du client. Relancez 01 · Password — user1, exécutez UserInfo immédiatement, puis exécutez la même requête après 12 secondes. Rejouez la requête de renouvellement et rétablissez les réglages initiaux ensuite.

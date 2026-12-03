@@ -100,7 +100,7 @@ Le compte user1 reçoit USER. Le compte admin1 reçoit USER et ADMIN. [L’expor
 
 ## Étape 3 · Observer les flux OAuth2 et les JWT
 
-Les requêtes POST utilisent le type application/x-www-form-urlencoded sur l’endpoint /realms/tp5-realm/protocol/openid-connect/token. Les captures de cette étape reproduisent les sorties réelles de PowerShell dans Chromium. Le secret client et les chaînes JWT sont masqués. [Collection et captures Postman à reproduire](part1-keycloak/README.md#captures-postman-à-réaliser)
+Les requêtes POST utilisent le type application/x-www-form-urlencoded sur l’endpoint /realms/tp5-realm/protocol/openid-connect/token. Les premières captures de cette étape reproduisent les sorties réelles de PowerShell dans Chromium. Les captures Postman figurent plus bas. Le secret client et les chaînes JWT sont masqués. [Collection et étapes pour rejouer les requêtes](part1-keycloak/README.md#rejouer-les-requêtes-dans-postman)
 
 ~~~powershell
 .\part1-keycloak\scripts\Test-TokenFlows.ps1 -AdminCredential $admin
@@ -153,6 +153,24 @@ Le test a attendu le dépassement de exp. UserInfo et la gateway ont rejeté le 
 ![Délais SSO Idle et Max dans les paramètres du realm](docs/img/10b_sso_session_settings.png)
 
 ![Durées mesurées, rejet du jeton expiré et renouvellement](docs/img/11_token_expiration_test.png)
+
+### Vérification dans Postman
+
+Dans Postman 12.39.5 en mode local, la requête de découverte OIDC a lancé le script de test. Celui-ci a envoyé les requêtes à Keycloak via `pm.sendRequest`, puis affiché les réponses dans Visualizer avec les valeurs confidentielles masquées. Les sept assertions ont réussi, dont celle sur le password grant supplémentaire qui a fourni le jeton du test d’expiration.
+
+Le statut `200 OK` en haut du panneau Postman correspond à la requête de découverte. Chaque carte affiche le statut de sa propre requête. La durée d’accès était réglée à 12 secondes pendant le scénario. UserInfo a répondu `200` puis `401` pour le même jeton. Le réglage initial du client a été rétabli ensuite.
+
+![Postman · Password grant avec user1](docs/img/05a_postman_password_user1.png)
+
+![Postman · Password grant avec admin1](docs/img/05b_postman_password_admin1.png)
+
+![Postman · Renouvellement du jeton de user1](docs/img/08_postman_refresh_token_grant.png)
+
+![Postman · Jeton du compte de service avec client credentials](docs/img/09_postman_client_credentials.png)
+
+![Postman · UserInfo avec le jeton valide, HTTP 200](docs/img/11a_postman_userinfo_actif.png)
+
+![Postman · UserInfo avec le même jeton expiré, HTTP 401](docs/img/11b_postman_userinfo_expire.png)
 
 ## Étape 4 · Ajouter le client Angular
 

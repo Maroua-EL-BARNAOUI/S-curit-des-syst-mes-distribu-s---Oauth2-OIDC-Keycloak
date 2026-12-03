@@ -12,6 +12,7 @@ $userAccess = Read-Tp5Jwt $userTokens.access_token
 $adminAccess = Read-Tp5Jwt $adminTokens.access_token
 $userRefresh = Read-Tp5Jwt $userTokens.refresh_token
 $userIdentity = Read-Tp5Jwt $userTokens.id_token
+Confirm-Tp5 ([bool]($adminTokens.refresh_token -and $adminTokens.id_token)) 'Refresh token ou ID token manquant pour admin1'
 Confirm-Tp5 ($userAccess.payload.preferred_username -eq 'user1') 'Username user1 absent'
 Confirm-Tp5 ($adminAccess.payload.preferred_username -eq 'admin1') 'Username admin1 absent'
 Confirm-Tp5 ('USER' -in $userAccess.payload.realm_access.roles -and 'ADMIN' -notin $userAccess.payload.realm_access.roles) 'Roles user1 incorrects'
@@ -34,7 +35,7 @@ Write-Tp5Evidence '05_password_grant' @(
 )
 
 Write-Tp5Evidence '06_jwt_access_token_decode' @(
-    'Access token de user1 — Base64URL (signature non verifiee ici)'
+    'Access token de user1 - Base64URL (signature non verifiee ici)'
     ''
     "HEADER  $($userAccess.header | ConvertTo-Json -Compress -Depth 4)"
     ''
@@ -42,7 +43,7 @@ Write-Tp5Evidence '06_jwt_access_token_decode' @(
     ($userAccess.payload | ConvertTo-Json -Depth 12)
 )
 Write-Tp5Evidence '07_jwt_refresh_token_decode' @(
-    'Refresh token de user1 — Base64URL (signature non verifiee ici)'
+    'Refresh token de user1 - Base64URL (signature non verifiee ici)'
     ''
     "HEADER  $($userRefresh.header | ConvertTo-Json -Compress -Depth 4)"
     ''
@@ -61,6 +62,7 @@ $newRefresh = Read-Tp5Jwt $refreshed.refresh_token
 Confirm-Tp5 ($newAccess.payload.jti -ne $userAccess.payload.jti) 'Access token non renouvele'
 Confirm-Tp5 ($newRefresh.payload.jti -ne $userRefresh.payload.jti) 'Refresh token non renouvele'
 Confirm-Tp5 ($newAccess.payload.sub -eq $userAccess.payload.sub) 'Le sujet a change'
+Confirm-Tp5 ($newAccess.payload.session_state -eq $userAccess.payload.session_state) 'La session a change'
 Write-Tp5Evidence '08_refresh_token_grant' @(
     "POST $script:Tp5Oidc/token"
     'grant_type=refresh_token, client_id=tp5-client'

@@ -11,6 +11,9 @@ $secret = Get-Tp5ClientSecret $headers
 $realm = Invoke-Tp5Admin -Path $script:Tp5Realm -Headers $headers
 $client = Get-Tp5Client 'tp5-client' $headers
 $clientPath = "$script:Tp5Realm/clients/$($client.id)"
+$lifespanKey = 'access.token.lifespan'
+$previousOverride = $client.attributes.PSObject.Properties[$lifespanKey]
+$previousValue = if ($previousOverride) { $previousOverride.Value } else { $null }
 
 function Get-Lifespans($Response) {
     $access = (Read-Tp5Jwt $Response.access_token).payload
@@ -29,16 +32,14 @@ try {
         ssoSessionIdleTimeout = 120
         ssoSessionMaxLifespan = 600
     } | Out-Null
+    Invoke-Tp5Admin -Path $clientPath -Headers $headers -Method Put -Data @{
+        attributes = @{ $lifespanKey = $null }
+    } | Out-Null
     $realmOverride = Get-Lifespans (Get-Tp5UserTokens 'user1' $secret)
 
-    $attributes = @{}
-    if ($client.attributes) {
-        foreach ($property in $client.attributes.PSObject.Properties) {
-            $attributes[$property.Name] = $property.Value
-        }
-    }
-    $attributes['access.token.lifespan'] = '12'
-    Invoke-Tp5Admin -Path $clientPath -Headers $headers -Method Put -Data @{ attributes = $attributes } | Out-Null
+    Invoke-Tp5Admin -Path $clientPath -Headers $headers -Method Put -Data @{
+        attributes = @{ $lifespanKey = '12' }
+    } | Out-Null
 
     $short = Get-Tp5UserTokens 'user1' $secret
     $after = Get-Lifespans $short
@@ -83,11 +84,21 @@ try {
         "UserInfo avec le nouveau jeton : HTTP $($usable.Status)"
     )
 } finally {
-    Invoke-Tp5Admin -Path $clientPath -Headers $headers -Method Put -Data @{ attributes = $client.attributes } | Out-Null
-    Invoke-Tp5Admin -Path $script:Tp5Realm -Headers $headers -Method Put -Data @{
-        accessTokenLifespan = $realm.accessTokenLifespan
-        ssoSessionIdleTimeout = $realm.ssoSessionIdleTimeout
-        ssoSessionMaxLifespan = $realm.ssoSessionMaxLifespan
-    } | Out-Null
+    try {
+        Invoke-Tp5Admin -Path $clientPath -Headers $headers -Method Put -Data @{
+            attributes = @{ $lifespanKey = $previousValue }
+        } | Out-Null
+    } finally {
+        Invoke-Tp5Admin -Path $script:Tp5Realm -Headers $headers -Method Put -Data @{
+            accessTokenLifespan = $realm.accessTokenLifespan
+            ssoSessionIdleTimeout = $realm.ssoSessionIdleTimeout
+            ssoSessionMaxLifespan = $realm.ssoSessionMaxLifespan
+        } | Out-Null
+    }
 }
-Write-Tp5Evidence '11_token_expiration_test' ($lines + @('', 'Parametres initiaux du realm et du client restaures.'))
+$restored = Get-Lifespans (Get-Tp5UserTokens 'user1' $secret)
+Confirm-Tp5 ($restored.Access -eq $before.Access -and $restored.Refresh -eq $before.Refresh) 'Les durees initiales ne sont pas retablies'
+Write-Tp5Evidence '11_token_expiration_test' ($lines + @(
+    ''
+    "Apres restauration : access=$($restored.Access) | refresh=$($restored.Refresh)"
+))

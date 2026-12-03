@@ -315,6 +315,7 @@
         }
       ],
       "security-admin-console": [],
+      "tp5-angular": [],
       "admin-cli": [],
       "account-console": [],
       "broker": [
@@ -753,6 +754,67 @@
       ]
     },
     {
+      "id": "306af172-fcab-48b8-81cf-010299c23f8f",
+      "clientId": "tp5-angular",
+      "surrogateAuthRequired": false,
+      "enabled": true,
+      "alwaysDisplayInConsole": false,
+      "clientAuthenticatorType": "client-secret",
+      "redirectUris": [
+        "http://localhost:4200/*"
+      ],
+      "webOrigins": [
+        "http://localhost:4200"
+      ],
+      "notBefore": 0,
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "publicClient": true,
+      "frontchannelLogout": false,
+      "protocol": "openid-connect",
+      "attributes": {
+        "post.logout.redirect.uris": "http://localhost:4200/*",
+        "pkce.code.challenge.method": "S256",
+        "backchannel.logout.session.required": "true",
+        "backchannel.logout.revoke.offline.tokens": "false"
+      },
+      "authenticationFlowBindingOverrides": {},
+      "fullScopeAllowed": true,
+      "nodeReRegistrationTimeout": -1,
+      "protocolMappers": [
+        {
+          "id": "90262553-370c-4ae4-ae3e-51194d5839c3",
+          "name": "Audience tp5-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "id.token.claim": "false",
+            "access.token.claim": "true",
+            "included.custom.audience": "tp5-api",
+            "userinfo.token.claim": "false"
+          }
+        }
+      ],
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "roles",
+        "profile",
+        "email"
+      ],
+      "optionalClientScopes": [
+        "address",
+        "phone",
+        "offline_access",
+        "microprofile-jwt"
+      ]
+    },
+    {
       "id": "9c3d06d5-0aa7-4e03-9317-af5aa24e42be",
       "clientId": "tp5-client",
       "surrogateAuthRequired": false,
@@ -776,7 +838,6 @@
       "frontchannelLogout": false,
       "protocol": "openid-connect",
       "attributes": {
-        "access.token.lifespan": "12",
         "client.secret.creation.time": "1796309340",
         "backchannel.logout.session.required": "true",
         "backchannel.logout.revoke.offline.tokens": "false"
@@ -2226,9 +2287,9 @@
       ],
       "credentials": [
         {
-          "type": "password",
+          "temporary": false,
           "value": "Tp5-User1-demo!",
-          "temporary": false
+          "type": "password"
         }
       ]
     },
@@ -2247,14 +2308,14 @@
       ],
       "credentials": [
         {
-          "type": "password",
+          "temporary": false,
           "value": "Tp5-Admin1-demo!",
-          "temporary": false
+          "type": "password"
         }
       ]
     },
     {
-      "id": "1ca29389-8c67-493f-be04-f6c2ee77f119",
+      "id": "48b08594-eb94-4931-8f83-e770f905fbd0",
       "username": "service-account-tp5-client",
       "enabled": true,
       "serviceAccountClientId": "tp5-client",

@@ -36,7 +36,8 @@ function Invoke-Tp5Admin {
         $request.ContentType = 'application/json; charset=utf-8'
         $request.Body = ConvertTo-Json -InputObject $Data -Depth 50 -Compress
     }
-    Invoke-RestMethod @request
+    $result = Invoke-RestMethod @request
+    $result
 }
 
 function Get-Tp5Client {
@@ -91,8 +92,9 @@ function Invoke-Tp5Http {
         $result = Invoke-WebRequest @request
         [pscustomobject]@{ Status = [int]$result.StatusCode; Body = $result.Content }
     } catch {
-        if ($_.Exception -isnot [System.Net.WebException] -or -not $_.Exception.Response) { throw }
-        [pscustomobject]@{ Status = [int]$_.Exception.Response.StatusCode; Body = $null }
+        $responseProperty = $_.Exception.PSObject.Properties['Response']
+        if (-not $responseProperty -or -not $responseProperty.Value) { throw }
+        [pscustomobject]@{ Status = [int]$responseProperty.Value.StatusCode; Body = $null }
     }
 }
 
